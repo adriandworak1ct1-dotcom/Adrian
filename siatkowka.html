@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Losowanie drużyn</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
+    h2 { margin-top: 30px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 400px; }
+    input { padding: 8px; font-size: 16px; width: 100%; }
+    button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    .teams { display: flex; gap: 50px; margin-top: 30px; }
+    .team-box { background: white; padding: 15px; border-radius: 8px; width: 200px; box-shadow: 0 0 5px rgba(0,0,0,0.2); }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Generator drużyn</h1>
+  <p>Wpisz 12 osób. Dane są zapamiętywane do zamknięcia strony.</p>
+
+  <div class="grid" id="inputs"></div>
+
+  <button onclick="shuffleTeams()">Losuj drużyny</button>
+
+  <div class="teams">
+    <div class="team-box">
+      <h2>Drużyna A</h2>
+      <ul id="teamA"></ul>
+    </div>
+
+    <div class="team-box">
+      <h2>Drużyna B</h2>
+      <ul id="teamB"></ul>
+    </div>
+  </div>
+
+  <script>
+    const inputsContainer = document.getElementById('inputs');
+
+    // Tworzenie 12 pól input
+    for (let i = 0; i < 12; i++) {
+      const input = document.createElement('input');
+      input.placeholder = `Osoba ${i+1}`;
+      input.id = `p${i}`;
+
+      // Załaduj z localStorage
+      const saved = localStorage.getItem(`p${i}`);
+      if (saved) input.value = saved;
+
+      // Zapisuj automatycznie do localStorage
+      input.addEventListener('input', () => {
+        localStorage.setItem(`p${i}`, input.value);
+      });
+
+      inputsContainer.appendChild(input);
+    }
+
+    function shuffleTeams() {
+      let people = [];
+      for (let i = 0; i < 12; i++) {
+        const val = document.getElementById(`p${i}`).value.trim();
+        if (val) people.push(val);
+      }
+
+      if (people.length !== 12) {
+        alert('Upewnij się, że wpisałeś dokładnie 12 osób.');
+        return;
+      }
+
+      // Tasowanie tablicy (Fisher–Yates)
+      for (let i = people.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [people[i], people[j]] = [people[j], people[i]];
+      }
+
+      // Podział
+      const teamA = people.slice(0, 6);
+      const teamB = people.slice(6, 12);
+
+      // Wstawienie wyników
+      document.getElementById('teamA').innerHTML = teamA.map(p => `<li>${p}</li>`).join('');
+      document.getElementById('teamB').innerHTML = teamB.map(p => `<li>${p}</li>`).join('');
+    }
+  </script>
+</body>
+</html>
